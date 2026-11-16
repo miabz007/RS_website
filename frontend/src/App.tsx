@@ -7,6 +7,7 @@ import Login from "./pages/Login";
 import Attendance from "./pages/Attendance"
 import Leave from "./pages/leave";
 import ManageUsers from "./pages/ManageUsers";
+import { AttendanceTracker } from "./pages/AttendanceTracker"
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
@@ -26,6 +27,7 @@ const navigation: { label: string; icon: IconName }[] = [
   { label: "Dashboard", icon: "grid" },
   { label: "Project Management", icon: "building" },
   { label: "Attendance", icon: "clock" },
+  { label: "Attendance Tracker", icon: "chart" },
   { label: "Leave Requests", icon: "calendar" },
   // { label: "Employee Management", icon: "tasks" },
   // { label: "Reports", icon: "calendar" },
@@ -210,7 +212,9 @@ function App() {
         <nav className="mt-4 space-y-1.5" aria-label="Main navigation">
           {navigation
             .filter(({ label }) =>
-              label !== "Manage Users" || currentUser.role === "ADMIN"
+              (label !== "Manage Users" || currentUser.role === "ADMIN") &&
+              (label !== "Attendance Tracker" ||
+                ["ADMIN", "HR"].includes(currentUser.role))
             )
             .map(({ label, icon }) => (
               <button
@@ -336,7 +340,9 @@ function App() {
           ) : activePage === "Leave Requests" ? (
             <Leave currentUser={currentUser} />
           ) : activePage === "Manage Users" && currentUser.role === "ADMIN" ? (
-            <ManageUsers />
+            <ManageUsers />            
+          ) : activePage === "Attendance Tracker" && ["ADMIN", "HR"].includes(currentUser.role) ? (
+            <AttendanceTracker />
           ) : (
             <ModulePage
               title={activePage}

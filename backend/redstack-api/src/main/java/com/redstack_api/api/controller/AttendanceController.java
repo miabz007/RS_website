@@ -1,6 +1,9 @@
 
 package com.redstack_api.api.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+import java.util.ArrayList;
+
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.time.DayOfWeek;
@@ -11,7 +14,6 @@ import java.util.List;
 import java.util.Map;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Set;
@@ -144,6 +146,98 @@ public class AttendanceController {
                 Date.valueOf(start),
                 Date.valueOf(end));
 
+    }
+
+    @GetMapping("/tracker")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
+    public List<Map<String, Object>> getAttendanceTracker(
+            @RequestParam(required = false) String employeeName,
+            @RequestParam(required = false) Integer day,
+            @RequestParam(required = false) Integer month,
+            @RequestParam(required = false) Integer year) {
+
+        if (day != null && (day < 1 || day > 31)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Day must be between 1 and 31.");
+        }
+
+        if (month != null && (month < 1 || month > 12)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Month must be between 1 and 12.");
+        }
+
+        if (year != null && (year < 2000 || year > 2100)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Invalid year.");
+        }
+
+        StringBuilder sql = new StringBuilder("""
+                            SELECT
+                                a.attendance_id,
+                                a.employee_id,
+                                e.employee_code,
+                                e.first_name,
+                                e.last_name,
+                                CONCAT_WS(' ', e.first_name, e.last_name) AS employee_name,
+                                TO_CHAR(a.attendance_date, 'YYYY-MM-DD') AS attendance_date,
+                                a.is_weekend,
+                                a.check_in_at,
+                                a.check_out_at,
+                                a.is_overtime,
+                                a.overtime_id,
+
+                                EXISTS (
+                                    SELECT 1
+                                    FROM public.overtime_records o
+                                    WHERE o.employee_id = a.employee_id
+                                    AND o.ot_date = a.attendance_date
+                                ) AS has_overtime,
+
+                                a.notes,
+                                a.assignments::text AS assignments,
+                                a.assignment_progress::text AS assignment_progress
+                            FROM public.attendance_records a
+                            JOIN public.employees e
+                                ON e.employee_id = a.employee_id
+                            WHERE 1 = 1
+                            """);
+
+        List<Object> params = new ArrayList<>();
+
+        if (employeeName != null && !employeeName.isBlank()) {
+            sql.append("""
+                    AND (
+                        LOWER(CONCAT_WS(' ', e.first_name, e.last_name))
+                        LIKE ?
+                        OR LOWER(e.employee_code) LIKE ?
+                    )
+                    """);
+
+            String search = "%" + employeeName.trim().toLowerCase() + "%";
+            params.add(search);
+            params.add(search);
+        }
+
+        if (day != null) {
+            sql.append(" AND EXTRACT(DAY FROM a.attendance_date) = ?");
+            params.add(day);
+        }
+
+        if (month != null) {
+            sql.append(" AND EXTRACT(MONTH FROM a.attendance_date) = ?");
+            params.add(month);
+        }
+
+        if (year != null) {
+            sql.append(" AND EXTRACT(YEAR FROM a.attendance_date) = ?");
+            params.add(year);
+        }
+
+        sql.append("""
+                 ORDER BY a.attendance_date DESC, employee_name ASC
+                """);
+
+        return jdbc.queryForList(sql.toString(), params.toArray());
     }
 
     @PostMapping("/clock-in")

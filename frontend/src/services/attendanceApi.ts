@@ -73,6 +73,24 @@ export const attendanceApi = {
     getToday: () =>
         request<AttendanceRecord | null>("/api/attendance/today"),
 
+    getTracker: (filters: {
+        employeeName?: string
+        day?: number
+        month?: number
+        year?: number
+    }) => {
+        const params = new URLSearchParams()
+
+        if (filters.employeeName) params.set("employeeName", filters.employeeName)
+        if (filters.day) params.set("day", String(filters.day))
+        if (filters.month) params.set("month", String(filters.month))
+        if (filters.year) params.set("year", String(filters.year))
+
+        return request<AttendanceTrackerRecord[]>(
+            `/api/attendance/tracker?${params.toString()}`,
+        )
+    },
+
     getHistory: (month: string) =>
         request<AttendanceRecord[]>(
             `/api/attendance?month=${encodeURIComponent(month)}`,
@@ -107,6 +125,11 @@ export const attendanceApi = {
         request<OvertimeRecord[]>(
             `/api/overtime?date=${encodeURIComponent(date)}`,
         ),
+
+    getTrackerOvertime: (employeeId: number, date: string) =>
+    request<OvertimeRecord[]>(
+        `/api/overtime/tracker?employeeId=${employeeId}&date=${encodeURIComponent(date)}`,
+    ),
 }
 
 export interface AttendanceAssignment {
@@ -162,5 +185,13 @@ export interface OvertimePayload {
         description?: string
     }[]
     assignment_progress: AttendanceWorkItem[]
+}
+
+export interface AttendanceTrackerRecord extends AttendanceRecord {
+    has_overtime: boolean
+    employee_code: string
+    first_name: string
+    last_name: string
+    employee_name: string
 }
 

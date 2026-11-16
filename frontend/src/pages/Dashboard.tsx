@@ -515,7 +515,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
 
               {/* Right: Clock-in, clock-out, and status */}
               <div className="flex shrink-0 flex-col items-end gap-2">
-                <div className="text-right text-xs text-[#ffa8ac]">
+                <div className="text-right text-xs text-[#ffffff]">
                   <p>
                     In:{" "}
                     {todayAttendance?.check_in_at
