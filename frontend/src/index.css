@@ -1,0 +1,97 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+@layer base {
+  :root {
+    font-family: 'Manrope', sans-serif;
+    font-synthesis: none;
+    color: #172033;
+    background: #f3f5f8;
+  }
+
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  ::selection {
+    color: white;
+    background: #246bfd;
+  }
+}
+
+@layer utilities {
+  .font-mono {
+    font-family: 'DM Mono', monospace;
+  }
+}
+
+.logo-mark {
+  position: relative;
+  display: block;
+  width: 29px;
+  height: 29px;
+}
+
+.logo-mark span {
+  position: absolute;
+  width: 10px;
+  height: 23px;
+  border: 2px solid #5ee5b5;
+  transform: skewY(-28deg);
+}
+
+.logo-mark span:nth-child(1) {
+  left: 1px;
+  top: 3px;
+}
+
+.logo-mark span:nth-child(2) {
+  left: 9px;
+  top: 1px;
+}
+
+.logo-mark span:nth-child(3) {
+  left: 17px;
+  top: 3px;
+}
+
+.logo-mark-dark span {
+  border-color: #246bfd;
+}
+
+.blueprint-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.65) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.65) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

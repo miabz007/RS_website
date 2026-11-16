@@ -1,0 +1,10 @@
+{
+  "description": "Streamline task management and attendance tracking for Building Information Modelling teams with a user-friendly dashboard for assignments and leave applications.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
