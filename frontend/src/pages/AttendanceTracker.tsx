@@ -8,7 +8,11 @@ import {
     type OvertimeRecord,
 } from "../services/attendanceApi"
 
-export function AttendanceTracker() {
+type AttendanceTrackerProps = {
+    onNavigate: (page: string) => void
+}
+
+export function AttendanceTracker({ onNavigate }: AttendanceTrackerProps) {
     const today = new Date()
 
     const [records, setRecords] = useState<AttendanceTrackerRecord[]>([])
@@ -127,6 +131,8 @@ export function AttendanceTracker() {
         alert("Monthly timesheet generation will be implemented later.")
     }
 
+
+
     return (
         <div className="space-y-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -141,8 +147,8 @@ export function AttendanceTracker() {
 
                 <button
                     type="button"
-                    onClick={generateTimesheet}
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#246bfd] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1858df]"
+                    onClick={() => onNavigate("Monthly Timesheets")}
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#3d0e10] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#940311]"
                 >
                     <Icon name="file-text" className="h-4 w-4" />
                     Generate Monthly Timesheet
@@ -150,19 +156,19 @@ export function AttendanceTracker() {
             </div>
 
             {/* Filters */}
-            <section className="rounded-[20px] border border-[#e1e5eb] bg-white p-5 shadow-[0_8px_30px_rgba(24,39,75,.035)]">
+            <section className="rounded-[20px] border border-[#da2121]/30 bg-zinc-950 p-5 text-zinc-100 shadow-[0_8px_30px_rgba(0,0,0,0.45)] backdrop-blur-md">
                 <div className="mb-4">
-                    <h2 className="text-sm font-extrabold text-[#263247]">
+                    <h2 className="text-sm font-extrabold text-zinc-100">
                         Filter Attendance
                     </h2>
-                    <p className="mt-1 text-xs text-[#8993a4]">
+                    <p className="mt-1 text-xs text-zinc-400">
                         Select one or more filters to narrow down the records.
                     </p>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <label className="space-y-2">
-                        <span className="text-xs font-bold text-[#596579]">
+                        <span className="text-xs font-bold text-zinc-300">
                             Employee Name
                         </span>
                         <input
@@ -173,61 +179,61 @@ export function AttendanceTracker() {
                                 if (e.key === "Enter") void loadRecords()
                             }}
                             placeholder="Search employee..."
-                            className="h-11 w-full rounded-xl border border-[#dce2e9] px-3 text-sm outline-none focus:border-[#246bfd]"
+                            className="h-11 w-full rounded-xl border border-zinc-800 bg-zinc-900/70 px-3 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-[#da2121]/70 focus:ring-2 focus:ring-[#da2121]/15"
                         />
                     </label>
 
                     <label className="space-y-2">
-                        <span className="text-xs font-bold text-[#596579]">
+                        <span className="text-xs font-bold text-zinc-300">
                             Day
                         </span>
                         <select
                             value={day}
                             onChange={(e) => setDay(e.target.value)}
-                            className="h-11 w-full rounded-xl border border-[#dce2e9] bg-white px-3 text-sm outline-none focus:border-[#246bfd]"
+                            className="h-11 w-full rounded-xl border border-zinc-800 bg-zinc-900/70 px-3 text-sm text-zinc-100 outline-none transition focus:border-[#da2121]/70 focus:ring-2 focus:ring-[#da2121]/15"
                         >
-                            <option value="">All days</option>
+                            <option value="" className="bg-zinc-950 text-zinc-100">All days</option>
                             {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
-                                <option key={d} value={d}>{d}</option>
+                                <option key={d} value={d} className="bg-zinc-950 text-zinc-100">{d}</option>
                             ))}
                         </select>
                     </label>
 
                     <label className="space-y-2">
-                        <span className="text-xs font-bold text-[#596579]">
+                        <span className="text-xs font-bold text-zinc-300">
                             Month
                         </span>
                         <select
                             value={month}
                             onChange={(e) => setMonth(e.target.value)}
-                            className="h-11 w-full rounded-xl border border-[#dce2e9] bg-white px-3 text-sm outline-none focus:border-[#246bfd]"
+                            className="h-11 w-full rounded-xl border border-zinc-800 bg-zinc-900/70 px-3 text-sm text-zinc-100 outline-none transition focus:border-[#da2121]/70 focus:ring-2 focus:ring-[#da2121]/15"
                         >
-                            <option value="">All months</option>
+                            <option value="" className="bg-zinc-950 text-zinc-100">All months</option>
                             {[
                                 "January", "February", "March", "April",
                                 "May", "June", "July", "August",
                                 "September", "October", "November", "December",
                             ].map((name, i) => (
-                                <option key={i} value={i + 1}>{name}</option>
+                                <option key={i} value={i + 1} className="bg-zinc-950 text-zinc-100">{name}</option>
                             ))}
                         </select>
                     </label>
 
                     <label className="space-y-2">
-                        <span className="text-xs font-bold text-[#596579]">
+                        <span className="text-xs font-bold text-zinc-300">
                             Year
                         </span>
                         <select
                             value={year}
                             onChange={(e) => setYear(e.target.value)}
-                            className="h-11 w-full rounded-xl border border-[#dce2e9] bg-white px-3 text-sm outline-none focus:border-[#246bfd]"
+                            className="h-11 w-full rounded-xl border border-zinc-800 bg-zinc-900/70 px-3 text-sm text-zinc-100 outline-none transition focus:border-[#da2121]/70 focus:ring-2 focus:ring-[#da2121]/15"
                         >
-                            <option value="">All years</option>
+                            <option value="" className="bg-zinc-950 text-zinc-100">All years</option>
                             {Array.from(
                                 { length: 7 },
                                 (_, i) => today.getFullYear() - 5 + i,
                             ).map((y) => (
-                                <option key={y} value={y}>{y}</option>
+                                <option key={y} value={y} className="bg-zinc-950 text-zinc-100">{y}</option>
                             ))}
                         </select>
                     </label>
@@ -237,7 +243,7 @@ export function AttendanceTracker() {
                     <button
                         type="button"
                         onClick={resetFilters}
-                        className="h-10 rounded-xl border border-[#dce2e9] px-4 text-xs font-bold text-[#596579] hover:bg-slate-50"
+                        className="h-10 rounded-xl border border-zinc-800 bg-zinc-900/70 px-4 text-xs font-bold text-zinc-300 transition hover:border-zinc-700 hover:bg-zinc-800 hover:text-white"
                     >
                         Reset
                     </button>
@@ -246,9 +252,8 @@ export function AttendanceTracker() {
                         type="button"
                         onClick={() => void loadRecords()}
                         disabled={loading}
-                        className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#246bfd] px-5 text-xs font-bold text-white hover:bg-[#1858df] disabled:opacity-50"
-                    >
-                        <Icon name="search" className="h-4 w-4" />
+                        className="rounded-xl border border-[#da2121]/40 bg-[#da2121]/[0.06] px-4 py-2 text-xs font-bold text-[#ffffff] transition hover:border-[#da2121] hover:bg-[#da2121] hover:text-white"                    >
+
                         Apply Filters
                     </button>
                 </div>
@@ -302,8 +307,34 @@ export function AttendanceTracker() {
                                     </td>
                                 </tr>
                             ) : records.map((record) => {
-                                const workItems = getWorkItems(record)
+                                const workItems: AttendanceWorkItem[] = (() => {
+                                    try {
+                                        const assignments =
+                                            typeof record.assignments === "string"
+                                                ? JSON.parse(record.assignments)
+                                                : record.assignments || [];
 
+                                        const progressRecords =
+                                            typeof record.assignment_progress === "string"
+                                                ? JSON.parse(record.assignment_progress)
+                                                : record.assignment_progress || [];
+
+                                        return assignments.map((assignment: AttendanceWorkItem) => {
+                                            const progress = progressRecords.find(
+                                                (item: any) =>
+                                                    item.assignment_id === assignment.assignment_id
+                                            );
+
+                                            return {
+                                                ...assignment,
+                                                progress: progress?.progress ?? 0,
+                                                progress_before: progress?.progress_before ?? null,
+                                            };
+                                        });
+                                    } catch {
+                                        return [];
+                                    }
+                                })();
                                 return (
                                     <tr key={record.attendance_id} className="hover:bg-[#fafbfc]">
                                         <td className="px-5 py-4">
@@ -317,9 +348,10 @@ export function AttendanceTracker() {
 
                                         <td className="whitespace-nowrap px-5 py-4 font-semibold text-[#263247]">
                                             {new Date(`${record.attendance_date.slice(0, 10)}T00:00:00`).toLocaleDateString("en-MY", {
+                                                weekday: "short", // Outputs "Mon", "Tue", "Wed", etc.
                                                 day: "numeric",
                                                 month: "short",
-                                                year: "numeric",
+
                                             })}
                                             {record.is_weekend && (
                                                 <div className="mt-1 text-[10px] font-bold text-amber-700">
@@ -327,6 +359,7 @@ export function AttendanceTracker() {
                                                 </div>
                                             )}
                                         </td>
+
 
                                         <td className="whitespace-nowrap px-5 py-4 text-[#4e596c]">
                                             {formatTime(record.check_in_at)}
@@ -343,16 +376,25 @@ export function AttendanceTracker() {
                                         <td className="px-5 py-4">
                                             {workItems.length ? (
                                                 <div className="space-y-2">
-                                                    {workItems.map((item, index) => (
-                                                        <div key={`${item.assignment_id ?? "other"}-${index}`}>
-                                                            <span className="text-xs font-bold text-[#246bfd]">
-                                                                {item.assignment_id !== null ? `#${item.assignment_id}` : "Other"}
-                                                            </span>
-                                                            <div className="text-xs text-[#596579]">
-                                                                {item.name}
+                                                    {workItems.map((item, index) => {
+                                                        const isOther = item.assignment_id === null;
+
+                                                        return (
+                                                            <div key={`${item.assignment_id ?? "other"}-${index}`}>
+                                                                <span className="text-xs font-bold text-[#246bfd]">
+                                                                    {isOther
+                                                                        ? item.description || "Other"
+                                                                        : item.traits || "—"}
+                                                                </span>
+
+                                                                {!isOther && (
+                                                                    <div className="text-xs text-[#596579]">
+                                                                        {item.level || "—"}
+                                                                    </div>
+                                                                )}
                                                             </div>
-                                                        </div>
-                                                    ))}
+                                                        );
+                                                    })}
                                                 </div>
                                             ) : "—"}
                                         </td>
@@ -558,10 +600,10 @@ export function AttendanceTracker() {
                                                                                 {item.progress_before != null && (
                                                                                     <p
                                                                                         className={`text-xs font-bold ${item.progress > item.progress_before
-                                                                                                ? "text-green-600"
-                                                                                                : item.progress < item.progress_before
-                                                                                                    ? "text-red-500"
-                                                                                                    : "text-[#8b94a5]"
+                                                                                            ? "text-green-600"
+                                                                                            : item.progress < item.progress_before
+                                                                                                ? "text-red-500"
+                                                                                                : "text-[#8b94a5]"
                                                                                             }`}
                                                                                     >
                                                                                         {item.progress > item.progress_before

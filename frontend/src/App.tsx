@@ -8,6 +8,7 @@ import Attendance from "./pages/Attendance"
 import Leave from "./pages/leave";
 import ManageUsers from "./pages/ManageUsers";
 import { AttendanceTracker } from "./pages/AttendanceTracker"
+import { MonthlyTimesheets } from "./pages/MonthlyTimesheets"
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
@@ -40,7 +41,7 @@ const descriptions: Record<string, string> = {
   "Leave Requests": "Submit leave applications and track approval status.",
   "Employee Management": "Manage employee profiles, departments, and accounts.",
   "Project Management": "Manage projects, assignments, deadlines, and progress.",
-  Reports: "Review attendance, leave, and project reports.",
+  "Monthly Timesheets": "View and manage your monthly timesheet submissions.",
 }
 
 function App() {
@@ -214,6 +215,8 @@ function App() {
             .filter(({ label }) =>
               (label !== "Manage Users" || currentUser.role === "ADMIN") &&
               (label !== "Attendance Tracker" ||
+                ["ADMIN", "HR"].includes(currentUser.role)) &&
+              (label !== "Monthly Timesheets" ||
                 ["ADMIN", "HR"].includes(currentUser.role))
             )
             .map(({ label, icon }) => (
@@ -340,9 +343,12 @@ function App() {
           ) : activePage === "Leave Requests" ? (
             <Leave currentUser={currentUser} />
           ) : activePage === "Manage Users" && currentUser.role === "ADMIN" ? (
-            <ManageUsers />            
+            <ManageUsers />
           ) : activePage === "Attendance Tracker" && ["ADMIN", "HR"].includes(currentUser.role) ? (
-            <AttendanceTracker />
+            <AttendanceTracker onNavigate={setActivePage} />
+          ) 
+          : activePage === "Monthly Timesheets" && ["ADMIN", "HR"].includes(currentUser.role) ? (
+            <MonthlyTimesheets />
           ) : (
             <ModulePage
               title={activePage}

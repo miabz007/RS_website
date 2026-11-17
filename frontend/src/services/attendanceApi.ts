@@ -127,9 +127,9 @@ export const attendanceApi = {
         ),
 
     getTrackerOvertime: (employeeId: number, date: string) =>
-    request<OvertimeRecord[]>(
-        `/api/overtime/tracker?employeeId=${employeeId}&date=${encodeURIComponent(date)}`,
-    ),
+        request<OvertimeRecord[]>(
+            `/api/overtime/tracker?employeeId=${employeeId}&date=${encodeURIComponent(date)}`,
+        ),
 }
 
 export interface AttendanceAssignment {
@@ -140,14 +140,18 @@ export interface AttendanceAssignment {
     assignment_progress: number
     assignment_status: string
     assignment_notes: string | null
+    traits: string | null;
+    level: string | null;
 }
 
 export interface AttendanceWorkItem {
     assignment_id: number | null;
-    name: string;
-    description?: string;
+    name: string | null;
+    description: string | null;
+    traits: string | null;
+    level: string | null;
     progress: number;
-    progress_before?: number | null;
+    progress_before: number | null;
 }
 
 export interface ClockOutPayload {

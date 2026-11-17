@@ -35,6 +35,7 @@ export type IconName =
   | "grid"
   | "key"
   | "copy"
+  | "file-spreadsheet"
   | "bell";
 
 const iconPaths: Record<IconName, string> = {
@@ -73,6 +74,8 @@ const iconPaths: Record<IconName, string> = {
   bell: "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4",
   key: "M13 15.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 1 1 11 0M21 2l-9.6 9.6M15.5 7.5l3 3L22 7l-3-3",
   copy: "M8 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",
+  "file-spreadsheet": "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z M14 2v4a2 2 0 0 0 2 2h4 M8 13h2 m4 0h2 m-8 4h2 m4 0h2",
+
 };
 
 export function Icon({

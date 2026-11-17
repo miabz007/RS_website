@@ -194,13 +194,32 @@ public class AttendanceController {
                                 ) AS has_overtime,
 
                                 a.notes,
-                                a.assignments::text AS assignments,
+
+                                (
+                                    SELECT COALESCE(
+                                        jsonb_agg(
+                                            assignment ||
+                                            jsonb_build_object(
+                                                'traits', pa.traits,
+                                                'level', pa.level
+                                            )
+                                        ),
+                                        '[]'::jsonb
+                                    )::text
+                                    FROM jsonb_array_elements(
+                                        COALESCE(a.assignments, '[]'::jsonb)
+                                    ) AS assignment
+                                    LEFT JOIN public.project_assignments pa
+                                        ON pa.assignment_id =
+                                        NULLIF(assignment->>'assignment_id', '')::BIGINT
+                                ) AS assignments,
+
                                 a.assignment_progress::text AS assignment_progress
-                            FROM public.attendance_records a
-                            JOIN public.employees e
-                                ON e.employee_id = a.employee_id
-                            WHERE 1 = 1
-                            """);
+                                                            FROM public.attendance_records a
+                                                            JOIN public.employees e
+                                                                ON e.employee_id = a.employee_id
+                                                            WHERE 1 = 1
+                                                            """);
 
         List<Object> params = new ArrayList<>();
 
