@@ -88,6 +88,8 @@ export default function Leave({ currentUser }: LeaveProps) {
     const [requestModalOpen, setRequestModalOpen] = useState(false);
     const [editingRequest, setEditingRequest] = useState<LeaveRequest | null>(null);
 
+
+
     const [showLeaveDetails, setShowLeaveDetails] = useState(false);
 
     const [selectedEmployeeId, setSelectedEmployeeId] = useState(
@@ -167,22 +169,42 @@ export default function Leave({ currentUser }: LeaveProps) {
         );
     }, [myRequests, canManage, requestStatusFilter]);
 
+    const getLeaveTypeStyle = (leaveTypeId: number): string => {
+        const leaveTypeStyles: Record<number, string> = {
+            1: "bg-blue-100 text-blue-700",       // Annual Leave
+            2: "bg-emerald-100 text-emerald-700", // Sick Leave
+            3: "bg-amber-100 text-amber-700",     // Unpaid Leave
+            4: "bg-rose-100 text-rose-700",       // Emergency Leave
+        };
+
+        return leaveTypeStyles[leaveTypeId] ?? "bg-gray-100 text-gray-700";
+    };
+
     function openReviewModal(
         request: LeaveRequest,
         status: "APPROVED" | "REJECTED"
     ) {
-        if (request.request_status !== "PENDING") return;
-
         setReviewingRequest(request);
         setReviewStatus(status);
-        setReviewComment("");
-        setError("");
-        setNotice("");
+        setReviewComment(request.review_comment ?? "");
     }
 
-    async function handleReviewRequest(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
+    const getLeaveTypeName = (leaveTypeId: number): string => {
+        const leaveTypes: Record<number, string> = {
+            1: "Annual Leave",
+            2: "Sick Leave",
+            3: "Unpaid Leave",
+            4: "Emergency Leave",
+        };
 
+        return leaveTypes[leaveTypeId] ?? "Unknown Leave";
+    };
+
+
+
+    async function handleReviewRequest(
+        status: "APPROVED" | "REJECTED"
+    ) {
         if (!reviewingRequest) return;
 
         setReviewSaving(true);
@@ -192,12 +214,12 @@ export default function Leave({ currentUser }: LeaveProps) {
         try {
             await leaveApi.reviewRequest(
                 reviewingRequest.leave_request_id,
-                reviewStatus,
+                status,
                 reviewComment.trim()
             );
 
             setNotice(
-                reviewStatus === "APPROVED"
+                status === "APPROVED"
                     ? "Leave request approved successfully."
                     : "Leave request rejected successfully."
             );
@@ -557,14 +579,13 @@ export default function Leave({ currentUser }: LeaveProps) {
             {/* Page heading */}
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
-                    <h2 className="text-[30px] font-extrabold tracking-[-0.045em] text-[#111a2c] sm:text-[36px]">
-                        Leave Management
-                    </h2>
-                    <p className="mt-2 text-sm text-[#7a8495]">
+
+                    <h1 className="text-[30px] font-extrabold tracking-[-0.045em] bg-gradient-to-r from-[#3d0e10] to-[#f04855] bg-clip-text text-transparent sm:text-[36px]">
                         {canManage
                             ? "Review employee leave entitlements and balances."
                             : "View your leave entitlements and remaining balance."}
-                    </p>
+                    </h1>
+
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -818,7 +839,7 @@ export default function Leave({ currentUser }: LeaveProps) {
                     <button
                         type="button"
                         onClick={() => setScheduleOpen(true)}
-                        className="shrink-0 rounded-xl border border-blue-500 bg-blue-500/10 px-4 py-2.5 text-sm font-bold text-blue-500 transition hover:bg-blue-500/20"
+                        className="rounded-xl border border-[#da2121]/40 bg-[#ffffff] px-4 py-2 textl font-bold text-[#ff000b] transition hover:border-[#da2121] hover:bg-[#da2121] hover:text-white"
                     >
                         <span className="mr-2">▦</span>
                         Annual Leave Schedule
@@ -952,12 +973,12 @@ export default function Leave({ currentUser }: LeaveProps) {
                                         <td className="px-6 py-4">
                                             <span
                                                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${request.request_status === "APPROVED"
-                                                        ? "border border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
-                                                        : request.request_status === "REJECTED"
-                                                            ? "border border-[#da2121]/30 bg-[#da2121]/10 text-[#ff5c5c]"
-                                                            : request.request_status === "CANCELLED"
-                                                                ? "border border-zinc-700/40 bg-zinc-800/50 text-zinc-400"
-                                                                : "border border-amber-500/20 bg-amber-500/10 text-amber-400"
+                                                    ? "border border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+                                                    : request.request_status === "REJECTED"
+                                                        ? "border border-[#da2121]/30 bg-[#da2121]/10 text-[#ff5c5c]"
+                                                        : request.request_status === "CANCELLED"
+                                                            ? "border border-zinc-700/40 bg-zinc-800/50 text-zinc-400"
+                                                            : "border border-amber-500/20 bg-amber-500/10 text-amber-400"
                                                     }`}
                                             >
                                                 {request.request_status}
@@ -966,12 +987,14 @@ export default function Leave({ currentUser }: LeaveProps) {
 
                                         <td className="px-6 py-4 text-right">
                                             {canManage ? (
-                                                request.request_status === "PENDING" ? (
+                                                request.request_status === "PENDING" ||
+                                                    request.request_status === "APPROVED" ||
+                                                    request.request_status === "REJECTED" ? (
                                                     <div className="flex justify-end gap-2">
                                                         <button
                                                             type="button"
                                                             onClick={() => openReviewModal(request, "APPROVED")}
-                                                            className="rounded-xl border border-[#da2121]/40 bg-[#da2121]/[0.06] px-4 py-2 text-xs font-bold text-[#ffffff] transition hover:border-[#da2121] hover:bg-[#da2121] hover:text-white"
+                                                            className="rounded-xl border border-[#da2121]/40 bg-[#da2121]/[0.06] px-4 py-2 text-xs font-bold text-white transition hover:border-[#da2121] hover:bg-[#da2121] hover:text-white"
                                                         >
                                                             View
                                                         </button>
@@ -982,15 +1005,30 @@ export default function Leave({ currentUser }: LeaveProps) {
                                                     </span>
                                                 )
                                             ) : (
-                                                request.request_status === "PENDING" && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => openEditRequest(request)}
-                                                        className="rounded-xl border border-zinc-700 bg-zinc-900/70 px-3 py-2 text-xs font-bold text-[#ff5c5c] transition hover:border-[#da2121]/60 hover:bg-[#da2121]/10"
-                                                    >
-                                                        Edit
-                                                    </button>
-                                                )
+                                                <div className="flex flex-col items-end gap-2">
+                                                    {request.request_status === "PENDING" && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openEditRequest(request)}
+                                                            className="rounded-xl border border-zinc-700 bg-zinc-900/70 px-3 py-2 text-xs font-bold text-[#ff5c5c] transition hover:border-[#da2121]/60 hover:bg-[#da2121]/10"
+                                                        >
+                                                            Edit
+                                                        </button>
+                                                    )}
+
+                                                    {request.request_status === "REJECTED" && (
+                                                        <div className="max-w-xs rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-left">
+                                                            <p className="text-xs font-bold uppercase tracking-wider text-rose-400">
+                                                                Rejection Reason
+                                                            </p>
+
+                                                            <p className="mt-2 whitespace-pre-wrap text-sm text-rose-200">
+                                                                {request.review_comment ||
+                                                                    "No rejection comment provided."}
+                                                            </p>
+                                                        </div>
+                                                    )}
+                                                </div>
                                             )}
                                         </td>
                                     </tr>
@@ -1002,11 +1040,17 @@ export default function Leave({ currentUser }: LeaveProps) {
             </section>
 
             {/* Admin / HR Review Modal */}
+
+
+
             {reviewingRequest && (
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4"
                     onMouseDown={(event) => {
-                        if (event.target === event.currentTarget && !reviewSaving) {
+                        if (
+                            event.target === event.currentTarget &&
+                            !reviewSaving
+                        ) {
                             setReviewingRequest(null);
                         }
                     }}
@@ -1015,274 +1059,190 @@ export default function Leave({ currentUser }: LeaveProps) {
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="review-leave-title"
-                        className="w-full max-w-lg rounded-[22px] border border-slate-800 bg-slate-900 p-6 text-slate-100 shadow-2xl sm:p-8"
+                        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-[22px] border border-slate-800 bg-slate-900 p-6 text-slate-100 shadow-2xl sm:p-8"
                     >
-                        <div className="mb-6">
-                            <p className="text-xs font-bold tracking-widest text-blue-400">
-                                LEAVE APPLICATION REVIEW
-                            </p>
+                        {(() => {
+                            const formatDateWithDay = (dateStr: string): string => {
+                                if (!dateStr) return "";
 
-                            <h3
-                                id="review-leave-title"
-                                className="mt-2 text-xl font-extrabold text-white"
-                            >
-                                {reviewingRequest.first_name} {reviewingRequest.last_name}
-                            </h3>
+                                const date = new Date(`${dateStr}T00:00:00`);
 
-                            <p className="mt-1 text-sm text-slate-400">
-                                {reviewingRequest.leave_type_name}
-                            </p>
+                                if (isNaN(date.getTime())) return dateStr;
 
-                            {/* Highly noticeable Date & Duration Highlight Badge */}
-                            <div className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-xl border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm font-bold text-blue-300">
-                                <span>📅 {reviewingRequest.start_date} {reviewingRequest.start_date !== reviewingRequest.end_date && `– ${reviewingRequest.end_date}`}</span>
-                                <span className="text-blue-400/60">•</span>
-                                <span>⏱️ {Number(reviewingRequest.total_days).toFixed(2)} days</span>
-                            </div>
-                        </div>
+                                const weekday = date.toLocaleDateString("en-US", {
+                                    weekday: "short",
+                                });
 
-                        <div className="mb-5 rounded-xl border border-slate-800 bg-slate-800/40 p-4">
-                            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                                Employee's reason
-                            </p>
-                            <p className="mt-2 whitespace-pre-wrap text-sm text-slate-200">
-                                {reviewingRequest.reason}
-                            </p>
-                        </div>
+                                return `${weekday}, ${dateStr}`;
+                            };
 
-                        <div className="space-y-5">
-                            <div>
-                                <label
-                                    htmlFor="review-comment"
-                                    className="mb-2 block text-sm font-semibold text-slate-200"
-                                >
-                                    Review comment
-                                    <span className="ml-1 font-normal text-slate-400">
-                                        (optional)
-                                    </span>
-                                </label>
+                            const formattedStart = formatDateWithDay(
+                                reviewingRequest.start_date
+                            );
 
-                                <textarea
-                                    id="review-comment"
-                                    rows={3}
-                                    maxLength={5000}
-                                    value={reviewComment}
-                                    onChange={(event) =>
-                                        setReviewComment(event.target.value)
-                                    }
-                                    placeholder="Add a comment for the employee..."
-                                    className="w-full rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-blue-500 transition-colors"
-                                />
-                            </div>
+                            const formattedEnd =
+                                reviewingRequest.start_date !== reviewingRequest.end_date
+                                    ? formatDateWithDay(reviewingRequest.end_date)
+                                    : null;
 
-                            <div className="mb-5">
-                                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
-                                    Supporting Document
-                                </p>
+                            const isPending =
+                                reviewingRequest.request_status === "PENDING";
 
-                                {reviewingRequest && (
-                                    <div
-                                        className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/1 backdrop-blur-sm p-4"
-                                        onMouseDown={(event) => {
-                                            if (event.target === event.currentTarget && !reviewSaving) {
-                                                setReviewingRequest(null);
-                                            }
-                                        }}
-                                    >
-                                        <section
-                                            role="dialog"
-                                            aria-modal="true"
-                                            aria-labelledby="review-leave-title"
-                                            className="w-full max-w-lg rounded-[22px] border border-slate-800 bg-slate-900 p-6 text-slate-100 shadow-2xl sm:p-8"
+                            return (
+                                <>
+                                    <div className="mb-6">
+                                        <p className="text-xs font-bold tracking-widest text-blue-400">
+                                            LEAVE APPLICATION
+                                        </p>
+
+                                        <h3
+                                            id="review-leave-title"
+                                            className="mt-2 text-xl font-extrabold text-white"
                                         >
-                                            {/* Helper function to format date with day */}
-                                            {(() => {
-                                                const formatDateWithDay = (dateStr) => {
-                                                    if (!dateStr) return "";
-                                                    const date = new Date(dateStr);
-                                                    if (isNaN(date.getTime())) return dateStr; // Fallback if string isn't standard ISO
-                                                    const weekday = date.toLocaleDateString('en-US', { weekday: 'short' });
-                                                    return `${weekday}, ${dateStr}`;
-                                                };
+                                            {reviewingRequest.first_name}{" "}
+                                            {reviewingRequest.last_name}
+                                        </h3>
 
-                                                const formattedStart = formatDateWithDay(reviewingRequest.start_date);
-                                                const formattedEnd = reviewingRequest.start_date !== reviewingRequest.end_date
-                                                    ? formatDateWithDay(reviewingRequest.end_date)
-                                                    : null;
+                                        <p className="mt-1 text-sm text-slate-400">
+                                            {reviewingRequest.leave_type_name}
+                                        </p>
 
-                                                return (
-                                                    <div className="mb-6">
-                                                        <p className="text-xs font-bold tracking-widest text-blue-400">
-                                                            LEAVE APPLICATION REVIEW
-                                                        </p>
+                                        <div className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-xl border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm font-bold text-blue-300">
+                                            <span>
+                                                📅 {formattedStart}
+                                                {formattedEnd && ` – ${formattedEnd}`}
+                                            </span>
+                                            <span className="text-blue-400/60">•</span>
+                                            <span>
+                                                ⏱️ {Number(
+                                                    reviewingRequest.total_days
+                                                ).toFixed(2)} days
+                                            </span>
+                                        </div>
 
-                                                        <h3
-                                                            id="review-leave-title"
-                                                            className="mt-2 text-xl font-extrabold text-white"
-                                                        >
-                                                            {reviewingRequest.first_name} {reviewingRequest.last_name}
-                                                        </h3>
-
-                                                        <p className="mt-1 text-sm text-slate-400">
-                                                            {reviewingRequest.leave_type_name}
-                                                        </p>
-
-                                                        {/* Highly noticeable Date & Duration Highlight Badge with Days */}
-                                                        <div className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-xl border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm font-bold text-blue-300">
-                                                            <span>
-                                                                📅 {formattedStart} {formattedEnd && `– ${formattedEnd}`}
-                                                            </span>
-                                                            <span className="text-blue-400/60">•</span>
-                                                            <span>⏱️ {Number(reviewingRequest.total_days).toFixed(2)} days</span>
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })()}
-
-                                            <div className="mb-5 rounded-xl border border-slate-800 bg-slate-800/40 p-4">
-                                                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                                                    Employee's reason
-                                                </p>
-                                                <p className="mt-2 whitespace-pre-wrap text-sm text-slate-200">
-                                                    {reviewingRequest.reason}
-                                                </p>
-                                            </div>
-
-                                            <div className="space-y-5">
-                                                <div>
-                                                    <label
-                                                        htmlFor="review-comment"
-                                                        className="mb-2 block text-sm font-semibold text-slate-200"
-                                                    >
-                                                        Review comment
-                                                        <span className="ml-1 font-normal text-slate-400">
-                                                            (optional)
-                                                        </span>
-                                                    </label>
-
-                                                    <textarea
-                                                        id="review-comment"
-                                                        rows={3}
-                                                        maxLength={5000}
-                                                        value={reviewComment}
-                                                        onChange={(event) =>
-                                                            setReviewComment(event.target.value)
-                                                        }
-                                                        placeholder="Add a comment for the employee..."
-                                                        className="w-full rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-blue-500 transition-colors"
-                                                    />
-                                                </div>
-
-                                                <div className="mb-5">
-                                                    <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
-                                                        Supporting Document
-                                                    </p>
-
-                                                    {reviewingRequest.attachment_file_name ? (
-                                                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-700 bg-slate-800/40 p-4">
-                                                            <div className="min-w-0">
-                                                                <p className="truncate text-sm font-semibold text-slate-200">
-                                                                    {reviewingRequest.attachment_file_name}
-                                                                </p>
-                                                                <p className="mt-1 text-xs text-slate-400">
-                                                                    Supporting document
-                                                                </p>
-                                                            </div>
-
-                                                            <a
-                                                                href={leaveApi.getAttachmentUrl(
-                                                                    reviewingRequest.leave_request_id
-                                                                )}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                className="shrink-0 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-blue-700 shadow-sm"
-                                                            >
-                                                                View Document ↗
-                                                            </a>
-                                                        </div>
-                                                    ) : (
-                                                        <p className="rounded-xl border border-slate-800 bg-slate-800/30 p-4 text-sm text-slate-400">
-                                                            No supporting document attached.
-                                                        </p>
-                                                    )}
-                                                </div>
-
-                                                <div className="flex flex-col-reverse gap-3 border-t border-slate-800 pt-5 sm:flex-row sm:justify-end">
-                                                    <button
-                                                        type="button"
-                                                        disabled={reviewSaving}
-                                                        onClick={() => setReviewingRequest(null)}
-                                                        className="rounded-xl border border-slate-700 bg-slate-800 px-5 py-3 text-sm font-bold text-slate-300 hover:bg-slate-700 hover:text-white disabled:opacity-50 transition"
-                                                    >
-                                                        Cancel
-                                                    </button>
-
-                                                    <button
-                                                        type="button"
-                                                        disabled={reviewSaving}
-                                                        onClick={() => {
-                                                            setReviewStatus("REJECTED");
-                                                        }}
-                                                        className="rounded-xl bg-rose-600 px-5 py-3 text-sm font-bold text-white hover:bg-rose-700 disabled:opacity-50 transition shadow-sm"
-                                                    >
-                                                        {reviewSaving && reviewStatus === "REJECTED" ? "Saving..." : "Reject Request"}
-                                                    </button>
-
-                                                    <button
-                                                        type="button"
-                                                        disabled={reviewSaving}
-                                                        onClick={() => {
-                                                            setReviewStatus("APPROVED");
-                                                        }}
-                                                        className="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50 transition shadow-sm"
-                                                    >
-                                                        {reviewSaving && reviewStatus === "APPROVED" ? "Saving..." : "Approve Request"}
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </section>
+                                        <div className="mt-3">
+                                            <span className={`rounded-full px-3 py-1 text-xs font-bold ${reviewingRequest.request_status === "APPROVED"
+                                                ? "bg-emerald-500/10 text-emerald-400"
+                                                : reviewingRequest.request_status === "REJECTED"
+                                                    ? "bg-rose-500/10 text-rose-400"
+                                                    : "bg-amber-500/10 text-amber-400"
+                                                }`}>
+                                                {reviewingRequest.request_status}
+                                            </span>
+                                        </div>
                                     </div>
-                                )}
-                            </div>
 
-                            <div className="flex flex-col-reverse gap-3 border-t border-slate-800 pt-5 sm:flex-row sm:justify-end">
-                                <button
-                                    type="button"
-                                    disabled={reviewSaving}
-                                    onClick={() => setReviewingRequest(null)}
-                                    className="rounded-xl border border-slate-700 bg-slate-800 px-5 py-3 text-sm font-bold text-slate-300 hover:bg-slate-700 hover:text-white disabled:opacity-50 transition"
-                                >
-                                    Cancel
-                                </button>
+                                    <div className="mb-5 rounded-xl border border-slate-800 bg-slate-800/40 p-4">
+                                        <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                                            Employee's reason
+                                        </p>
+                                        <p className="mt-2 whitespace-pre-wrap text-sm text-slate-200">
+                                            {reviewingRequest.reason || "No reason provided."}
+                                        </p>
+                                    </div>
 
-                                <button
-                                    type="button"
-                                    disabled={reviewSaving}
-                                    onClick={() => {
-                                        setReviewStatus("REJECTED");
-                                        // Trigger your submit function or handle rejection here
-                                    }}
-                                    className="rounded-xl bg-rose-600 px-5 py-3 text-sm font-bold text-white hover:bg-rose-700 disabled:opacity-50 transition shadow-sm"
-                                >
-                                    {reviewSaving && reviewStatus === "REJECTED" ? "Saving..." : "Reject Request"}
-                                </button>
+                                    <div className="mb-5">
+                                        <label
+                                            htmlFor="review-comment"
+                                            className="mb-2 block text-sm font-semibold text-slate-200"
+                                        >
+                                            Review comment
+                                            <span className="ml-1 font-normal text-slate-400">
+                                                (optional)
+                                            </span>
+                                        </label>
 
-                                <button
-                                    type="button"
-                                    disabled={reviewSaving}
-                                    onClick={() => {
-                                        setReviewStatus("APPROVED");
-                                        // Trigger your submit function or handle approval here
-                                    }}
-                                    className="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50 transition shadow-sm"
-                                >
-                                    {reviewSaving && reviewStatus === "APPROVED" ? "Saving..." : "Approve Request"}
-                                </button>
-                            </div>
-                        </div>
+                                        <textarea
+                                            id="review-comment"
+                                            rows={3}
+                                            maxLength={5000}
+                                            value={reviewComment}
+                                            onChange={(event) =>
+                                                setReviewComment(event.target.value)
+                                            }
+                                            readOnly={!isPending}
+                                            placeholder="Add a comment for the employee..."
+                                            className="w-full rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-blue-500 read-only:opacity-80 transition-colors"
+                                        />
+                                    </div>
+
+                                    <div className="mb-5">
+                                        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                                            Supporting Document
+                                        </p>
+
+                                        {reviewingRequest.attachment_file_name ? (
+                                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-700 bg-slate-800/40 p-4">
+                                                <div className="min-w-0">
+                                                    <p className="truncate text-sm font-semibold text-slate-200">
+                                                        {reviewingRequest.attachment_file_name}
+                                                    </p>
+                                                    <p className="mt-1 text-xs text-slate-400">
+                                                        Supporting document
+                                                    </p>
+                                                </div>
+
+                                                <a
+                                                    href={leaveApi.getAttachmentUrl(
+                                                        reviewingRequest.leave_request_id
+                                                    )}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="shrink-0 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-blue-700 shadow-sm"
+                                                >
+                                                    View Document ↗
+                                                </a>
+                                            </div>
+                                        ) : (
+                                            <p className="rounded-xl border border-slate-800 bg-slate-800/30 p-4 text-sm text-slate-400">
+                                                No supporting document attached.
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div className="flex flex-col-reverse gap-3 border-t border-slate-800 pt-5 sm:flex-row sm:justify-end">
+                                        <button
+                                            type="button"
+                                            disabled={reviewSaving}
+                                            onClick={() => setReviewingRequest(null)}
+                                            className="rounded-xl border border-slate-700 bg-slate-800 px-5 py-3 text-sm font-bold text-slate-300 hover:bg-slate-700 hover:text-white disabled:opacity-50 transition"
+                                        >
+                                            Close
+                                        </button>
+
+                                        {isPending && (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    disabled={reviewSaving}
+                                                    onClick={() =>
+                                                        handleReviewRequest("REJECTED")
+                                                    }
+                                                    className="rounded-xl bg-rose-600 px-5 py-3 text-sm font-bold text-white hover:bg-rose-700 disabled:opacity-50 transition shadow-sm"
+                                                >
+                                                    {reviewSaving ? "Saving..." : "Reject Request"}
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    disabled={reviewSaving}
+                                                    onClick={() =>
+                                                        handleReviewRequest("APPROVED")
+                                                    }
+                                                    className="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50 transition shadow-sm"
+                                                >
+                                                    {reviewSaving ? "Saving..." : "Approve Request"}
+                                                </button>
+                                            </>
+                                        )}
+                                    </div>
+                                </>
+                            );
+                        })()}
                     </section>
                 </div>
             )}
+
 
             {/* New leave request */}
             {/* New / Edit Leave Request Modal */}
@@ -1636,10 +1596,14 @@ export default function Leave({ currentUser }: LeaveProps) {
                                 const isCurrentMonth =
                                     date.getMonth() === scheduleMonth.getMonth();
 
+
                                 const dayEntries = scheduleEntries.filter(
                                     (entry) => entry.leave_date === dateKey
                                 );
 
+                                const leaveTypeIds = [
+                                    ...new Set(dayEntries.map((entry) => entry.leave_type_id)),
+                                ];
                                 const isSelected =
                                     selectedScheduleDate === dateKey;
 
@@ -1663,15 +1627,29 @@ export default function Leave({ currentUser }: LeaveProps) {
                                         </span>
 
                                         {isCurrentMonth && dayEntries.length > 0 && (
-                                            <>
-                                                <span className="mt-1 h-2 w-2 rounded-full bg-blue-600" />
-                                                <span className="mt-1 text-[10px] font-bold text-blue-600">
-                                                    {dayEntries.length}{" "}
-                                                    {dayEntries.length === 1
-                                                        ? "employee"
-                                                        : "employees"}
+                                            <div className="mt-1 flex flex-col items-center gap-1">
+                                                <div className="flex items-center justify-center gap-1">
+                                                    {leaveTypeIds.map((leaveTypeId) => (
+                                                        <span
+                                                            key={leaveTypeId}
+                                                            className={`h-2 w-2 rounded-full ${leaveTypeId === 1
+                                                                ? "bg-blue-500"
+                                                                : leaveTypeId === 2
+                                                                    ? "bg-emerald-500"
+                                                                    : leaveTypeId === 3
+                                                                        ? "bg-amber-500"
+                                                                        : leaveTypeId === 4
+                                                                            ? "bg-rose-500"
+                                                                            : "bg-gray-500"
+                                                                }`}
+                                                        />
+                                                    ))}
+                                                </div>
+
+                                                <span className="text-xs">
+                                                    {dayEntries.length} employees
                                                 </span>
-                                            </>
+                                            </div>
                                         )}
                                     </button>
                                 );
@@ -1722,8 +1700,10 @@ export default function Leave({ currentUser }: LeaveProps) {
                                                 </p>
                                             </div>
 
-                                            <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700">
-                                                Annual Leave
+                                            <span
+                                                className={`rounded-full px-3 py-1 text-xs font-bold ${getLeaveTypeStyle(entry.leave_type_id)}`}
+                                            >
+                                                {getLeaveTypeName(entry.leave_type_id)}
                                             </span>
                                         </div>
                                     ))}
@@ -1733,7 +1713,13 @@ export default function Leave({ currentUser }: LeaveProps) {
 
                         <div className="mt-4 flex items-center gap-2 text-xs text-[#8b94a5]">
                             <span className="h-2.5 w-2.5 rounded-full bg-blue-600" />
-                            Approved Annual Leave
+                            Annual Leave
+                            <span className="h-2.5 w-2.5 rounded-full bg-green-600" />
+                            Sick Leave
+                            <span className="h-2.5 w-2.5 rounded-full bg-orange-600" />
+                            Unpaid Annual Leave
+                            <span className="h-2.5 w-2.5 rounded-full bg-red-600" />
+                            Emergency Leave
                         </div>
                     </section>
                 </div>

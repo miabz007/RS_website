@@ -185,12 +185,10 @@ export default function ManageUsers() {
       {/* Page heading */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight text-[#172033]">
-            Manage Users
-          </h2>
-          <p className="mt-1 text-sm text-[#8b94a5]">
-            Create employee accounts and manage system access.
-          </p>
+          <h1 className="text-[30px] font-extrabold tracking-[-0.045em] bg-gradient-to-r from-[#3d0e10] to-[#f04855] bg-clip-text text-transparent sm:text-[36px]">
+                        Create employee accounts and manage system access.
+                    </h1>
+         
         </div>
 
         <button
@@ -200,7 +198,7 @@ export default function ManageUsers() {
             setError("");
             setSuccess("");
           }}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#246bfd] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/20 transition hover:bg-blue-700"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/20 transition hover:bg-[#f04855]"
         >
           <Icon name="plus" className="h-4 w-4" />
           Add User
@@ -456,11 +454,10 @@ export default function ManageUsers() {
 
                     <td className="px-5 py-4">
                       <span
-                        className={`rounded-full px-3 py-1 text-xs font-bold ${
-                          user.account_status === "ACTIVE"
-                            ? "bg-green-50 text-green-700"
-                            : "bg-amber-50 text-amber-700"
-                        }`}
+                        className={`rounded-full px-3 py-1 text-xs font-bold ${user.account_status === "ACTIVE"
+                          ? "bg-green-50 text-green-700"
+                          : "bg-amber-50 text-amber-700"
+                          }`}
                       >
                         {user.account_status}
                       </span>
@@ -491,11 +488,10 @@ export default function ManageUsers() {
                         <button
                           type="button"
                           onClick={() => void handleStatusChange(user)}
-                          className={`rounded-lg border p-2 text-xs font-bold ${
-                            user.account_status === "ACTIVE"
-                              ? "border-red-100 text-red-600 hover:bg-red-50"
-                              : "border-green-100 text-green-600 hover:bg-green-50"
-                          }`}
+                          className={`rounded-lg border p-2 text-xs font-bold ${user.account_status === "ACTIVE"
+                            ? "border-red-100 text-red-600 hover:bg-red-50"
+                            : "border-green-100 text-green-600 hover:bg-green-50"
+                            }`}
                         >
                           {user.account_status === "ACTIVE" ? "Disable" : "Enable"}
                         </button>

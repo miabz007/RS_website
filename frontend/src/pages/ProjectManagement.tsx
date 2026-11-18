@@ -112,9 +112,9 @@ function FileNameEditor({
   };
 
   return (
-    <div className="mt-3 rounded-lg border border-[#dfe4eb] bg-slate-50 p-3">
+    <div className="mt-3 rounded-lg border border-[#000000] bg-black p-3">
       <label className="block">
-        <span className="mb-2 block text-xs font-semibold text-[#697489]">
+        <span className="mb-2 block text-xs font-semibold text-[#ffffff]">
           Assignment File Path
         </span>
 
@@ -124,9 +124,9 @@ function FileNameEditor({
             onChange={(event) => setFileName(event.target.value)}
             readOnly={!canEdit}
             disabled={saving}
-            rows={3}
+            rows={1}
             spellCheck={false}
-            className="min-h-[76px] w-full resize-y rounded-lg border border-[#dfe4eb] bg-white px-3 py-2 text-sm text-[#344054] outline-none focus:border-[#246bfd] focus:ring-2 focus:ring-[#246bfd]/10 disabled:bg-slate-50"
+            className="min-h-[20px] w-full resize-y rounded-lg border border-[#dfe4eb] bg-black px-3 py-2 text-sm text-[#ffffff] outline-none focus:border-[#246bfd] focus:ring-2 focus:ring-[#246bfd]/10 disabled:bg-slate-50"
           />
 
           <button
@@ -169,7 +169,7 @@ export default function ProjectManagement({
 }: ProjectManagementProps) {
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const canManage = ["ADMIN", "BIM_LEADER"].includes(currentUser.role);
- 
+
 
   const [editingAssignmentId, setEditingAssignmentId] =
     useState<number | null>(null);
@@ -607,9 +607,11 @@ export default function ProjectManagement({
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
 
-          <h1 className="text-[30px] font-extrabold tracking-[-0.045em] text-[#111a2c] sm:text-[36px]">
+          <h1 className="text-[30px] font-extrabold tracking-[-0.045em] bg-gradient-to-r from-[#3d0e10] to-[#f04855] bg-clip-text text-transparent sm:text-[36px]">
             Manage projects, employee assignments, deadlines and progress.
           </h1>
+
+
 
         </div>
 
@@ -659,105 +661,104 @@ export default function ProjectManagement({
 
       <section className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(360px,0.9fr)]">
         <div className="min-w-0 overflow-hidden rounded-[20px] border border-[#da2121]/30 bg-zinc-950 shadow-[0_8px_30px_rgba(0,0,0,0.45)]">
-  <div className="border-b border-zinc-800/80 p-5">
-    <h2 className="text-lg font-extrabold text-zinc-100">Projects</h2>
-    <p className="mt-1 text-xs text-zinc-400">
-      Select a project to view its assignments.
-    </p>
+          <div className="border-b border-zinc-800/80 p-5">
+            <h2 className="text-lg font-extrabold text-zinc-100">Projects</h2>
+            <p className="mt-1 text-xs text-zinc-400">
+              Select a project to view its assignments.
+            </p>
 
-    <div className="mt-4 grid gap-3 sm:grid-cols-2">
-      <div className="flex h-10 items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/70 px-3 transition focus-within:border-[#da2121]/70 focus-within:ring-2 focus-within:ring-[#da2121]/15">
-        <Icon name="search" className="h-4 w-4 text-zinc-500" />
-        <input
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search projects..."
-          className="min-w-0 flex-1 bg-transparent text-sm text-zinc-100 placeholder-zinc-500 outline-none"
-        />
-      </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="flex h-10 items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/70 px-3 transition focus-within:border-[#da2121]/70 focus-within:ring-2 focus-within:ring-[#da2121]/15">
+                <Icon name="search" className="h-4 w-4 text-zinc-500" />
+                <input
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search projects..."
+                  className="min-w-0 flex-1 bg-transparent text-sm text-zinc-100 placeholder-zinc-500 outline-none"
+                />
+              </div>
 
-      <select
-        value={statusFilter}
-        onChange={(event) => setStatusFilter(event.target.value)}
-        className="h-10 rounded-xl border border-zinc-800 bg-zinc-900/70 px-3 text-sm text-zinc-100 outline-none transition focus:border-[#da2121]/70 focus:ring-2 focus:ring-[#da2121]/15"
-      >
-        <option value="ALL" className="bg-zinc-950 text-zinc-100">All statuses</option>
-        {projectStatuses.map((status) => (
-          <option key={status} value={status} className="bg-zinc-950 text-zinc-100">
-            {status.replace(/_/g, " ")}
-          </option>
-        ))}
-      </select>
-    </div>
-  </div>
-
-  <div className="divide-y divide-zinc-800/80">
-    {filteredProjects.map((project) => {
-      const projectAssignments = assignmentsByProject[project.project_id] ?? [];
-      const progress = averageProgress(projectAssignments);
-      const selected = selectedProjectId === project.project_id;
-
-      return (
-        <button
-          key={project.project_id}
-          type="button"
-          onClick={() => setSelectedProjectId(project.project_id)}
-          className={`block w-full p-5 text-left transition hover:bg-zinc-900/60 ${
-            selected
-              ? "bg-[#da2121]/[0.06] ring-1 ring-inset ring-[#da2121]/60"
-              : ""
-          }`}
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h3 className={`truncate text-sm font-extrabold ${selected ? "text-[#ff5c5c]" : "text-zinc-100"}`}>
-                {project.project_name}
-              </h3>
-              <p className="mt-1 text-xs text-zinc-400">
-                {project.project_building || "No building specified"}
-              </p>
+              <select
+                value={statusFilter}
+                onChange={(event) => setStatusFilter(event.target.value)}
+                className="h-10 rounded-xl border border-zinc-800 bg-zinc-900/70 px-3 text-sm text-zinc-100 outline-none transition focus:border-[#da2121]/70 focus:ring-2 focus:ring-[#da2121]/15"
+              >
+                <option value="ALL" className="bg-zinc-950 text-zinc-100">All statuses</option>
+                {projectStatuses.map((status) => (
+                  <option key={status} value={status} className="bg-zinc-950 text-zinc-100">
+                    {status.replace(/_/g, " ")}
+                  </option>
+                ))}
+              </select>
             </div>
-            <StatusBadge status={project.project_status} />
           </div>
 
-          <div className="mt-4 flex items-center justify-between gap-3 text-xs">
-            <span className="text-zinc-400">
-              {projectAssignments.length} assignment(s)
-            </span>
-            <span className="font-bold text-zinc-200">{progress}% average progress</span>
+          <div className="divide-y divide-zinc-800/80">
+            {filteredProjects.map((project) => {
+              const projectAssignments = assignmentsByProject[project.project_id] ?? [];
+              const progress = averageProgress(projectAssignments);
+              const selected = selectedProjectId === project.project_id;
+
+              return (
+                <button
+                  key={project.project_id}
+                  type="button"
+                  onClick={() => setSelectedProjectId(project.project_id)}
+                  className={`block w-full p-5 text-left transition hover:bg-zinc-900/60 ${selected
+                    ? "bg-[#da2121]/[0.06] ring-1 ring-inset ring-[#da2121]/60"
+                    : ""
+                    }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className={`truncate text-sm font-extrabold ${selected ? "text-[#ff5c5c]" : "text-zinc-100"}`}>
+                        {project.project_name}
+                      </h3>
+                      <p className="mt-1 text-xs text-zinc-400">
+                        {project.project_building || "No building specified"}
+                      </p>
+                    </div>
+                    <StatusBadge status={project.project_status} />
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between gap-3 text-xs">
+                    <span className="text-zinc-400">
+                      {projectAssignments.length} assignment(s)
+                    </span>
+                    <span className="font-bold text-zinc-200">{progress}% average progress</span>
+                  </div>
+
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-800">
+                    <div
+                      className="h-full rounded-full bg-[#da2121] transition-all"
+                      style={{ width: `${progress}%` }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+
+            {filteredProjects.length === 0 && (
+              <div className="p-8 text-center text-sm text-zinc-500">
+                {projects.length === 0
+                  ? "No projects have been created yet."
+                  : "No projects match your search."}
+              </div>
+            )}
           </div>
+        </div>
 
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-800">
-            <div
-              className="h-full rounded-full bg-[#da2121] transition-all"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </button>
-      );
-    })}
-
-    {filteredProjects.length === 0 && (
-      <div className="p-8 text-center text-sm text-zinc-500">
-        {projects.length === 0
-          ? "No projects have been created yet."
-          : "No projects match your search."}
-      </div>
-    )}
-  </div>
-</div>
-
-        <div className="min-w-0 rounded-[20px] border border-[#e1e5eb] bg-white">
+        <div className="min-w-0 rounded-[20px] border border-[#da2121]/30 bg-white text-zinc-100 shadow-[0_8px_30px_rgba(0,0,0,0.45)]">
           {selectedProject ? (
             <>
-              <div className="border-b border-[#edf0f4] p-5">
+              <div className="border-b border-zinc-800 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#3d0e10]">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#ff5c5c]">
                       Project details
                     </p>
-                    <h2 className="mt-2 text-lg font-extrabold">{selectedProject.project_name}</h2>
-                    <p className="mt-1 text-xs text-[#8b94a5]">
+                    <h2 className="mt-2 text-lg font-extrabold text-black">{selectedProject.project_name}</h2>
+                    <p className="mt-1 text-xs text-zinc-500">
                       {selectedProject.project_building || "No building specified"}
                     </p>
                   </div>
@@ -943,19 +944,19 @@ export default function ProjectManagement({
                 </div>
 
                 {selectedProject.project_details && (
-                  <p className="mt-4 text-sm leading-6 text-[#00000]">
+                  <p className="mt-4 text-sm leading-6 text-zinc-400">
                     {selectedProject.project_details}
                   </p>
                 )}
 
                 {canManage ? (
                   <label className="mt-4 block">
-                    <span className="mb-2 block text-xs font-bold text-[#000000]">Project status</span>
+                    <span className="mb-2 block text-xs font-bold text-zinc-900">Project status</span>
                     <select
                       disabled={saving}
                       value={selectedProject.project_status}
                       onChange={(event) => void updateProjectStatus(event.target.value as ProjectStatus)}
-                      className="h-10 w-full rounded-xl border border-[#dfe4eb] bg-white px-3 text-sm disabled:opacity-50"
+                      className="h-10 w-full rounded-xl border border-zinc-300 bg-white px-3 text-sm text-black disabled:opacity-50"
                     >
                       {projectStatuses.map((status) => (
                         <option key={status} value={status}>{status.replace(/_/g, " ")}</option>
@@ -997,21 +998,21 @@ export default function ProjectManagement({
                       return (
                         <div
                           key={assignment.assignment_id}
-                          className="rounded-2xl border border-[#e1e5eb] bg-[#f8fafc]/60 p-5 transition hover:border-[#5286ff] hover:bg-white hover:shadow-md"
+                          className="rounded-2xl border border-[#e1e5eb] bg-black p-5 transition hover:border-[#5286ff] hover:bg-black/95 hover:shadow-md"
                         >
                           {/* Top row: Employee Name & Status */}
                           <div className="flex items-start justify-between gap-3">
                             <div>
-                              <h4 className="text-sm font-bold text-[#111a2c]">
+                              <h4 className="text-sm font-bold text-[#ffffff]">
                                 {[assignment.first_name, assignment.last_name].filter(Boolean).join(" ") ||
                                   `Employee #${assignment.employee_id}`}
                               </h4>
                               {assignment.assignment_notes && (
-                                <p className="mt-1 text-xs text-[#175dff] font-medium">
+                                <p className="mt-1 text-sm text-[#175dff] font-medium">
                                   {assignment.assignment_notes}
                                 </p>
                               )}
-                              <p className="mt-1 text-xs text-[#64748b] flex items-center gap-1.5">
+                              <p className="mt-1 text-sm text-[#64748b] flex items-center gap-1.5">
                                 📅 {assignment.assignment_start_date ? assignment.assignment_start_date.split('T')[0] : ""}
                                 {" → "}
                                 {assignment.assignment_end_date ? assignment.assignment_end_date.split('T')[0] : "No end date"}
@@ -1021,17 +1022,17 @@ export default function ProjectManagement({
                           </div>
 
                           {/* Metadata Grid (Level & Traits) */}
-                          <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-[#e2e8f0] bg-white p-3 shadow-2xs">
+                          <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-[#0000000] bg-[#000000] p-3 shadow-2xs">
                             <div>
-                              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">Level</span>
-                              <p className="mt-0.5 text-xs font-semibold text-[#1e293b]">
+                              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#ffffff]">Level</span>
+                              <p className="mt-0.5 text-xs font-semibold text-[#ffffff]">
                                 {assignment.level || "Not specified"}
                               </p>
                             </div>
 
                             <div>
-                              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">Traits</span>
-                              <p className="mt-0.5 text-xs font-semibold text-[#1e293b]">
+                              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#ffffff]">Traits</span>
+                              <p className="mt-0.5 text-xs font-semibold text-[#ffffff]">
                                 {assignment.traits || "Not specified"}
                               </p>
                             </div>
@@ -1040,7 +1041,7 @@ export default function ProjectManagement({
                           {/* Progress Slider Section */}
                           <div className="mt-5 space-y-2">
                             <div className="flex items-center justify-between text-xs">
-                              <span className="font-semibold text-[#475569]">Progress</span>
+                              <span className="font-semibold text-[#ffffff]">Progress</span>
                               <span className="font-extrabold text-[#2969ff]">{draft}%</span>
                             </div>
 
@@ -1059,7 +1060,7 @@ export default function ProjectManagement({
                                 }))
                               }
                               style={{
-                                background: `linear-gradient(to right, #175dff ${draft}%, #dbe4f0 ${draft}%)`,
+                                background: `linear-gradient(to right, #276fdb ${draft}%, #dbe4f0 ${draft}%)`,
                               }}
                               className="mt-2 h-2 w-full cursor-pointer appearance-none rounded-full outline-none
                                             [&::-webkit-slider-thumb]:h-4

@@ -29,7 +29,7 @@ const navigation: { label: string; icon: IconName }[] = [
   { label: "Project Management", icon: "building" },
   { label: "Attendance", icon: "clock" },
   { label: "Attendance Tracker", icon: "chart" },
-  { label: "Leave Requests", icon: "calendar" },
+  { label: "Leave Management", icon: "calendar" },
   // { label: "Employee Management", icon: "tasks" },
   // { label: "Reports", icon: "calendar" },
   { label: "Manage Users", icon: "users" },
@@ -38,7 +38,7 @@ const navigation: { label: string; icon: IconName }[] = [
 const descriptions: Record<string, string> = {
   "My Tasks": "View your assignments, deadlines, and progress.",
   Attendance: "Manage check-in, check-out, and attendance records.",
-  "Leave Requests": "Submit leave applications and track approval status.",
+  "Leave Management": "Submit leave applications and track approval status.",
   "Employee Management": "Manage employee profiles, departments, and accounts.",
   "Project Management": "Manage projects, assignments, deadlines, and progress.",
   "Monthly Timesheets": "View and manage your monthly timesheet submissions.",
@@ -340,7 +340,7 @@ function App() {
             <ProjectManagement currentUser={currentUser} />
           ) : activePage === "Attendance" ? (
             <Attendance />
-          ) : activePage === "Leave Requests" ? (
+          ) : activePage === "Leave Management" ? (
             <Leave currentUser={currentUser} />
           ) : activePage === "Manage Users" && currentUser.role === "ADMIN" ? (
             <ManageUsers />

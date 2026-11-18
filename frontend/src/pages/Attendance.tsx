@@ -83,19 +83,32 @@ function formatDate(value: string) {
 }
 
 function getDuration(record: AttendanceRecord) {
-    if (!record.check_in_at || !record.check_out_at) return "In progress"
+    if (!record.check_in_at || !record.check_out_at) return "In progress";
 
-    const minutes = Math.max(
-        0,
-        Math.floor(
-            (new Date(record.check_out_at).getTime() -
-                new Date(record.check_in_at).getTime()) /
-            60000,
-        ),
-    )
+    const rawMinutes = Math.floor(
+        (new Date(record.check_out_at).getTime() -
+            new Date(record.check_in_at).getTime()) / 60000,
+    );
 
-    return `${Math.floor(minutes / 60)}h ${minutes % 60}m`
+    let minutes = rawMinutes;
+
+    if (record.is_weekend) {
+        // Weekend: deduct 1-hour break only if duration >= 8 hours.
+        if (rawMinutes >= 560) {
+            minutes -= 60;
+        }
+    } else {
+        // Weekday: deduct 1-hour break if duration > 4 hours.
+        if (rawMinutes > 240) {
+            minutes -= 60;
+        }
+    }
+
+    minutes = Math.max(0, minutes);
+
+    return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
 }
+
 
 export default function Attendance() {
     const [month, setMonth] = useState(getCurrentMonth())
@@ -324,20 +337,29 @@ export default function Attendance() {
         }
 
         const selected = activeAssignments
-            .filter((assignment) => selectedAssignments.includes(assignment.assignment_id))
+            .filter((assignment) =>
+                selectedAssignments.includes(assignment.assignment_id)
+            )
             .map((assignment): AttendanceWorkItem => ({
                 assignment_id: assignment.assignment_id,
                 name: assignment.project_name,
+                description: null,
+                traits: assignment.traits ?? null,
+                level: assignment.level ?? null,
                 progress: assignmentProgress[assignment.assignment_id] ?? 0,
-            }))
+                progress_before: null,
+            }));
 
         if (otherSelected) {
             selected.push({
                 assignment_id: null,
                 name: "Other",
                 description: otherDescription.trim(),
+                traits: null,
+                level: null,
                 progress: otherProgress,
-            })
+                progress_before: null,
+            });
         }
 
         setSaving(true)
@@ -348,24 +370,29 @@ export default function Attendance() {
             const updated = await attendanceApi.clockOut({
                 assignments: selected.map(({ assignment_id, name, description }) => ({
                     assignment_id,
-                    name,
+                    name: name ?? "Other",
                     ...(description ? { description } : {}),
                 })),
-                assignment_progress: selected,
-            })
+                assignment_progress: selected.map((item) => ({
+                    assignment_id: item.assignment_id,
+                    name: item.name ?? "Other",
+                    progress: item.progress,
+                    ...(item.description ? { description: item.description } : {}),
+                })),
+            });
 
-            setTodayRecord(updated)
-            setModalMode(null)
-            setNotice("You have successfully clocked out and saved your work report.")
-            setRecords(await attendanceApi.getHistory(month))
+            setTodayRecord(updated);
+            setModalMode(null);
+            setNotice("You have successfully clocked out and saved your work report.");
+            setRecords(await attendanceApi.getHistory(month));
         } catch (err) {
             setError(
                 err instanceof Error
                     ? err.message
                     : "Unable to clock out. Please try again.",
-            )
+            );
         } finally {
-            setSaving(false)
+            setSaving(false);
         }
     }
 
@@ -400,11 +427,15 @@ export default function Attendance() {
                 return {
                     assignment_id: assignment.assignment_id,
                     name: assignment.project_name,
+                    description: null,
+                    traits: assignment.traits ?? null,
+                    level: assignment.level ?? null,
                     progress: Math.max(
                         minimumProgress,
                         assignmentProgress[assignment.assignment_id] ?? minimumProgress,
                     ),
-                }
+                    progress_before: null,
+                };
             })
 
         if (otherSelected) {
@@ -412,8 +443,11 @@ export default function Attendance() {
                 assignment_id: null,
                 name: "Other",
                 description: otherDescription.trim(),
+                traits: null,
+                level: null,
                 progress: otherProgress,
-            })
+                progress_before: null,
+            });
         }
 
         setSaving(true)
@@ -425,21 +459,31 @@ export default function Attendance() {
                 ot_date: otDate,
                 ot_clock_in: otClockIn,
                 ot_clock_out: otClockOut,
+
                 assignments: selected.map(
                     ({ assignment_id, name, description }) => ({
                         assignment_id,
-                        name,
+                        name: name ?? "Other",
                         ...(description ? { description } : {}),
                     }),
                 ),
-                assignment_progress: selected,
-            })
 
-            setModalMode(null)
-            setNotice("Your overtime record has been submitted successfully.")
+                assignment_progress: selected.map((item) => ({
+                    assignment_id: item.assignment_id,
+                    name: item.name ?? "Other",
+                    description: item.description ?? null,
+                    traits: item.traits ?? null,
+                    level: item.level ?? null,
+                    progress: item.progress,
+                    progress_before: item.progress_before ?? null,
+                })),
+            });
+
+            setModalMode(null);
+            setNotice("Your overtime record has been submitted successfully.");
 
             // Refresh OT records for the selected month.
-            setOvertimeRecords(await attendanceApi.getOvertime(month))
+            setOvertimeRecords(await attendanceApi.getOvertime(month));
         } catch (err) {
             setError(
                 err instanceof Error
@@ -455,9 +499,11 @@ export default function Attendance() {
         <div className="space-y-6">
             <section>
 
-                <h1 className="text-[30px] font-extrabold tracking-[-0.045em] text-[#111a2c] sm:text-[36px]">
+                <h1 className="text-[30px] font-extrabold tracking-[-0.045em] bg-gradient-to-r from-[#3d0e10] to-[#f04855] bg-clip-text text-transparent sm:text-[36px]">
                     Record your working hours and review your attendance history.
                 </h1>
+
+
 
             </section>
 
@@ -515,8 +561,8 @@ export default function Attendance() {
                         onClick={handleClockAction}
                         disabled={loading || saving || Boolean(todayRecord?.check_out_at)}
                         className={`flex h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-extrabold transition shadow-sm disabled:cursor-not-allowed disabled:opacity-50 ${isWorking
-                                ? "border border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20"
-                                : "bg-[#ffffff] text-[#da2121] shadow-[#da2121]/20 hover:bg-[#ffd9da]"
+                            ? "border border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20"
+                            : "bg-[#ffffff] text-[#da2121] shadow-[#da2121]/20 hover:bg-[#ffd9da]"
                             }`}
                     >
                         <Icon name={isWorking ? "clock" : "check"} className="h-5 w-5" />
@@ -628,7 +674,7 @@ export default function Attendance() {
                                 <th className="px-5 py-4 font-bold">Clock In</th>
                                 <th className="px-5 py-4 font-bold">Clock Out</th>
                                 <th className="px-5 py-4 font-bold">Duration</th>
-                                <th className="px-5 py-4 font-bold">Assignment ID</th>
+                                <th className="px-5 py-4 font-bold">Assignment </th>
                                 <th className="px-5 py-4 font-bold">Assignment Progress</th>
                                 <th className="px-5 py-4 font-bold">Overtime Information</th>
                             </tr>
@@ -649,7 +695,36 @@ export default function Attendance() {
                                 </tr>
                             ) : (
                                 records.map((record) => {
-                                    const workItems = getAssignmentProgress(record)
+                                    const workItems: AttendanceWorkItem[] = (() => {
+                                        try {
+                                            const assignments =
+                                                typeof record.assignments === "string"
+                                                    ? JSON.parse(record.assignments)
+                                                    : record.assignments || [];
+
+                                            const progressRecords =
+                                                typeof record.assignment_progress === "string"
+                                                    ? JSON.parse(record.assignment_progress)
+                                                    : record.assignment_progress || [];
+
+                                            return assignments.map((assignment: AttendanceWorkItem) => {
+                                                const progress = progressRecords.find(
+                                                    (item: AttendanceWorkItem) =>
+                                                        item.assignment_id === assignment.assignment_id
+                                                );
+
+                                                return {
+                                                    ...assignment,
+                                                    traits: assignment.traits ?? null,
+                                                    level: assignment.level ?? null,
+                                                    progress: progress?.progress ?? 0,
+                                                    progress_before: progress?.progress_before ?? null,
+                                                };
+                                            });
+                                        } catch {
+                                            return [];
+                                        }
+                                    })();
 
                                     function normalizeDate(value: string) {
                                         if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -728,11 +803,11 @@ export default function Attendance() {
                                                             >
                                                                 {item.assignment_id !== null ? (
                                                                     <div className="flex flex-col items-start gap-1">
-                                                                        <span className="rounded-md bg-[#edf3ff] px-2 py-1 text-xs font-bold text-[#246bfd]">
-                                                                            #{item.assignment_id}
+                                                                        <span className="text-xs font-bold text-[#246bfd]">
+                                                                            {item.traits || "—"}
                                                                         </span>
-                                                                        <span className="text-xs font-medium text-[#263248]">
-                                                                            {item.name}
+                                                                        <span className="text-xs text-[#596579]">
+                                                                            {item.level || "—"}
                                                                         </span>
                                                                     </div>
                                                                 ) : (
@@ -741,7 +816,7 @@ export default function Attendance() {
                                                                             Other
                                                                         </span>
                                                                         <span className="text-xs text-[#697589]">
-                                                                            {item.name}
+                                                                            {item.description || item.name || "—"}
                                                                         </span>
                                                                     </div>
                                                                 )}

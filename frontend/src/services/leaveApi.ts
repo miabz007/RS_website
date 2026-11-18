@@ -63,6 +63,7 @@ export type AnnualLeaveScheduleEntry = {
     employee_id: number;
     first_name: string;
     last_name: string;
+    leave_type_id: number;
 };
 
 

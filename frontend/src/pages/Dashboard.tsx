@@ -305,10 +305,12 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
     <>
       <section className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-[30px] font-extrabold tracking-[-0.045em] text-[#111a2c] sm:text-[36px]">
+
+          <h1 className="text-[30px] font-extrabold tracking-[-0.045em] bg-gradient-to-r from-[#3d0e10] to-[#f04855] bg-clip-text text-transparent sm:text-[36px]">
             Here&apos;s what&apos;s happening across your workspace today.
           </h1>
-          
+
+
         </div>
       </section>
 
@@ -496,7 +498,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#da2121]">
                   Today&apos;s attendance
                 </p>
-                
+
               </div>
               <Icon name="clock" className="h-6 w-6 shrink-0 text-[#ffffff]" />
             </div>
@@ -592,14 +594,14 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
             </div>
             <button
               type="button"
-              onClick={() => onNavigate("Leave Requests")}
+              onClick={() => onNavigate("Leave Management")}
               className="mt-4 h-11 w-full rounded-xl border border-[#dce2e9] text-sm font-bold hover:border-[#246bfd] hover:text-[#246bfd]"
             >
               View leave requests
             </button>
             <button
               type="button"
-              onClick={() => onNavigate("Leave Requests")}
+              onClick={() => onNavigate("Leave Management")}
               className="mt-3 h-11 w-full rounded-xl bg-zinc-950 text-sm font-bold text-white hover:bg-[#da2121]"
             >
               Apply for leave
@@ -608,29 +610,14 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
         </div>
       </div>
 
-      {/* <section className="mt-5 grid gap-5 sm:grid-cols-3">
-        {[
-          ["6", "Open assignments", "+2 this week", "#246bfd"],
-          ["84%", "Average progress", "+6% from May", "#2bab7f"],
-          ["128h", "Project hours", "June total", "#e6971c"],
-        ].map(([value, label, note, color]) => (
-          <div
-            key={label}
-            className="flex items-center justify-between rounded-[18px] border border-[#e1e5eb] bg-white px-5 py-4"
-          >
-            <div>
-              <p className="text-[24px] font-extrabold" style={{ color }}>
-                {value}
-              </p>
-              <p className="mt-0.5 text-xs font-bold text-[#4e596c]">{label}</p>
-            </div>
-            <p className="rounded-lg bg-[#f5f7fa] px-2.5 py-1.5 text-[10px] text-[#8a93a3]">
-              {note}
-            </p>
-          </div>
-        ))}
-      </section> */}
-
+      <section className="mt-5 rounded-[18px] border border-zinc-800 bg-zinc-950 px-6 py-5 shadow-sm">
+        <h2 className="bg-gradient-to-r from-[#c90013] to-[#ffa8ac] bg-clip-text text-[25px] font-extrabold uppercase tracking-wide text-transparent">
+          Announcement
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-zinc-300">
+          Nothing to announce in this moment
+        </p>
+      </section>
     </>
   )
 }

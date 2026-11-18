@@ -935,6 +935,7 @@ public class LeaveController {
                             TO_CHAR(days.day::date, 'YYYY-MM-DD') AS leave_date,
                             lr.leave_request_id,
                             lr.employee_id,
+                            lr.leave_type_id,
                             e.first_name,
                             e.last_name
                         FROM public.leave_requests lr
@@ -948,7 +949,7 @@ public class LeaveController {
                         JOIN public.leave_types lt
                             ON lt.leave_type_id = lr.leave_type_id
                         WHERE lr.request_status = 'APPROVED'
-                          AND LOWER(lt.leave_type_name) = 'annual leave'
+                          
                           AND lr.start_date <= ?
                           AND lr.end_date >= ?
                           AND EXTRACT(ISODOW FROM days.day) BETWEEN 1 AND 5

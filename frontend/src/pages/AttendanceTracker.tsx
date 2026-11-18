@@ -100,18 +100,32 @@ export function AttendanceTracker({ onNavigate }: AttendanceTrackerProps) {
     }
 
     const getDuration = (record: AttendanceTrackerRecord) => {
-        if (!record.check_in_at || !record.check_out_at) return "—"
+        if (!record.check_in_at || !record.check_out_at) return "—";
 
-        const minutes = Math.max(
-            0,
-            Math.floor(
-                (new Date(record.check_out_at).getTime() -
-                    new Date(record.check_in_at).getTime()) / 60000,
-            ),
-        )
+        const rawMinutes = Math.floor(
+            (new Date(record.check_out_at).getTime() -
+                new Date(record.check_in_at).getTime()) / 60000,
+        );
 
-        return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`
-    }
+        let minutes = rawMinutes;
+
+        if (record.is_weekend) {
+            // Weekend: deduct 1-hour break only if duration >= 8 hours.
+            if (rawMinutes >= 560) {
+                minutes -= 60;
+            }
+        } else {
+            // Weekday: retain existing 4-hour rule.
+            if (rawMinutes > 240) {
+                minutes -= 60;
+            }
+        }
+
+        minutes = Math.max(0, minutes);
+
+        return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
+    };
+
 
     const getWorkItems = (record: AttendanceTrackerRecord): AttendanceWorkItem[] => {
         try {
@@ -137,12 +151,11 @@ export function AttendanceTracker({ onNavigate }: AttendanceTrackerProps) {
         <div className="space-y-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <h1 className="text-2xl font-extrabold text-[#172033]">
-                        Attendance Tracker
+
+                    <h1 className="text-[30px] font-extrabold tracking-[-0.045em] bg-gradient-to-r from-[#3d0e10] to-[#f04855] bg-clip-text text-transparent sm:text-[36px]">
+                        View and monitor attendance records across all employees
                     </h1>
-                    <p className="mt-1 text-sm text-[#8993a4]">
-                        View and monitor attendance records across all employees.
-                    </p>
+
                 </div>
 
                 <button

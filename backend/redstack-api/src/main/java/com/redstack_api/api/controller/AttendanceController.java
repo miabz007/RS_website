@@ -126,21 +126,41 @@ public class AttendanceController {
         return jdbc.queryForList(
                 """
                         SELECT
-                            TO_CHAR(attendance_date, 'YYYY-MM-DD') AS attendance_date,
-                            employee_id,
-                            is_weekend,
-                            check_in_at,
-                            check_out_at,
-                            is_overtime,
-                            overtime_id,
-                            notes,
-                            assignments::text AS assignments,
-                            assignment_progress::text AS assignment_progress
-                        FROM public.attendance_records
-                        WHERE employee_id = ?
-                          AND attendance_date >= ?
-                          AND attendance_date < ?
-                        ORDER BY attendance_date DESC
+                            TO_CHAR(a.attendance_date, 'YYYY-MM-DD') AS attendance_date,
+                            a.employee_id,
+                            a.is_weekend,
+                            a.check_in_at,
+                            a.check_out_at,
+                            a.is_overtime,
+                            a.overtime_id,
+                            a.notes,
+
+                            (
+                                SELECT COALESCE(
+                                    jsonb_agg(
+                                        assignment ||
+                                        jsonb_build_object(
+                                            'traits', pa.traits,
+                                            'level', pa.level
+                                        )
+                                    ),
+                                    '[]'::jsonb
+                                )::text
+                                FROM jsonb_array_elements(
+                                    COALESCE(a.assignments, '[]'::jsonb)
+                                ) AS assignment
+                                LEFT JOIN public.project_assignments pa
+                                    ON pa.assignment_id =
+                                        NULLIF(assignment->>'assignment_id', '')::BIGINT
+                            ) AS assignments,
+
+                            a.assignment_progress::text AS assignment_progress
+
+                        FROM public.attendance_records a
+                        WHERE a.employee_id = ?
+                        AND a.attendance_date >= ?
+                        AND a.attendance_date < ?
+                        ORDER BY a.attendance_date DESC
                                                                         """,
                 employeeId,
                 Date.valueOf(start),
